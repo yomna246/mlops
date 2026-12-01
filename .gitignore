@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+classifier.joblib
+freeze.txt
+.pytest_cache/
+.ipynb_checkpoints/
