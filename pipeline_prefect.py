@@ -10,7 +10,7 @@ from prefect import flow, get_run_logger, task
 PYTHON_BIN = sys.executable  # python du venv actif
 MAIN_PY = Path("main.py")
 MODEL_PATH = Path("classifier.joblib")
-CODE_FILES = ["model_pipeline.py", "main.py", "pipeline_prefect.py"]
+CODE_FILES = ["model_pipeline.py", "main.py", "pipeline_prefect.py", "app.py"]
 
 
 def _run(cmd):
@@ -97,6 +97,28 @@ def evaluate_model() -> None:
     logger.info("Model evaluation complete.")
 
 
+@task(name="start-api")
+def start_api() -> None:
+    logger = get_run_logger()
+    logger.info("Starting FastAPI server...")
+
+    subprocess.run(
+        [
+            PYTHON_BIN,
+            "-m",
+            "uvicorn",
+            "app:app",
+            "--reload",
+            "--host",
+            "0.0.0.0",
+            "--port",
+            "8000",
+        ],
+        check=True,
+    )
+
+
+
 # ----------------------------- FLOWS -----------------------------
 @flow(name="install", log_prints=True)
 def flow_install() -> None:
@@ -134,6 +156,10 @@ def flow_all() -> None:
     save_model()
     evaluate_model()
 
+@flow(name="api", log_prints=True)
+def flow_api() -> None:
+    load_model()
+    start_api()
 
 FLOWS = {
     "install": flow_install,
@@ -142,6 +168,7 @@ FLOWS = {
     "evaluate": flow_evaluate,
     "code": flow_code,
     "all": flow_all,
+    "api": flow_api,
 }
 
 

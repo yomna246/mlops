@@ -62,3 +62,10 @@ def save_model(model, path="classifier.joblib"):
 def load_model(path="classifier.joblib"):
     """Charge un modèle sauvegardé avec joblib."""
     return joblib.load(path)
+
+def predict(model, features):
+    """Effectue une prédiction pour un client."""
+    client = pd.DataFrame([features])
+    client = client[model.feature_names_in_]
+    result = model.predict(client)[0]
+    return int(result)
